@@ -4,19 +4,18 @@ import { TelemetryData } from '../types';
 
 interface TelemetryChartProps {
   history: TelemetryData[];
+  isDark?: boolean;
 }
 
 type MetricMode = 'WQI' | 'TURBIDITY' | 'TDS' | 'TEMP';
 
-export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
+export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history, isDark = false }) => {
   const [mode, setMode] = useState<MetricMode>('WQI');
 
-  // If only 1 sample exists, duplicate to draw a baseline line
   const displayHistory = history.length === 1 ? [history[0], history[0]] : history;
   const recentSlice = displayHistory.slice(-30);
 
-  // Extract values based on selected mode
-  const getValues = (): { vals: number[]; unit: string; maxLimit: number; thresholdLabel: string; thresholdVal: number; strokeColor: string; fillColor: string } => {
+  const getValues = () => {
     switch (mode) {
       case 'TURBIDITY':
         return {
@@ -25,8 +24,8 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
           maxLimit: 30,
           thresholdLabel: 'BIS Limit (5.0 NTU)',
           thresholdVal: 5.0,
-          strokeColor: '#06b6d4', // cyan-500
-          fillColor: 'rgba(6, 182, 212, 0.1)',
+          strokeColor: '#0284c7',
+          fillColor: isDark ? 'rgba(6, 182, 212, 0.14)' : 'rgba(2, 132, 199, 0.08)',
         };
       case 'TDS':
         return {
@@ -35,18 +34,18 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
           maxLimit: 1000,
           thresholdLabel: 'BIS Limit (500 ppm)',
           thresholdVal: 500,
-          strokeColor: '#3b82f6', // blue-500
-          fillColor: 'rgba(59, 130, 246, 0.1)',
+          strokeColor: '#2563eb',
+          fillColor: isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(37, 99, 235, 0.08)',
         };
       case 'TEMP':
         return {
           vals: recentSlice.map((d) => d.temp_c),
           unit: '°C',
           maxLimit: 40,
-          thresholdLabel: 'Benchmark (25.0 °C)',
+          thresholdLabel: 'EC25 Ref (25.0 °C)',
           thresholdVal: 25.0,
-          strokeColor: '#14b8a6', // teal-500
-          fillColor: 'rgba(20, 184, 166, 0.1)',
+          strokeColor: '#0d9488',
+          fillColor: isDark ? 'rgba(20, 184, 166, 0.14)' : 'rgba(13, 148, 136, 0.08)',
         };
       case 'WQI':
       default:
@@ -54,10 +53,10 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
           vals: recentSlice.map((d) => d.wqi),
           unit: 'WQI',
           maxLimit: 100,
-          thresholdLabel: 'Permissible Baseline (75 WQI)',
+          thresholdLabel: 'Potable Baseline (75 WQI)',
           thresholdVal: 75.0,
-          strokeColor: '#10b981', // emerald-500
-          fillColor: 'rgba(16, 185, 129, 0.1)',
+          strokeColor: '#10b981',
+          fillColor: isDark ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.09)',
         };
     }
   };
@@ -65,24 +64,22 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
   const config = getValues();
   const rawValues = config.vals;
 
-  // Statistics calculation
   const currentVal = rawValues.length > 0 ? rawValues[rawValues.length - 1] : 0;
   const minVal = rawValues.length > 0 ? Math.min(...rawValues) : 0;
   const maxVal = rawValues.length > 0 ? Math.max(...rawValues) : 0;
-  const meanVal = rawValues.length > 0 ? rawValues.reduce((a, b) => a + b, 0) / rawValues.length : 0;
+  const meanVal =
+    rawValues.length > 0 ? rawValues.reduce((a, b) => a + b, 0) / rawValues.length : 0;
 
-  // Chart layout dimensions
-  const height = 150;
-  const width = 600;
-  const paddingLeft = 70;
-  const paddingRight = 20;
-  const paddingTop = 20;
-  const paddingBottom = 25;
+  const height = 160;
+  const width = 620;
+  const paddingLeft = 56;
+  const paddingRight = 16;
+  const paddingTop = 22;
+  const paddingBottom = 20;
 
   const plotWidth = width - paddingLeft - paddingRight;
   const plotHeight = height - paddingTop - paddingBottom;
 
-  // Coordinate mapper
   const getY = (val: number) => {
     const clamped = Math.max(0, Math.min(config.maxLimit, val));
     return paddingTop + (1 - clamped / config.maxLimit) * plotHeight;
@@ -94,34 +91,38 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
     return `${x},${y}`;
   });
 
-  const pathLine = `M ${points.join(' L ')}`;
-  const pathArea = points.length > 0
-    ? `M ${points[0].split(',')[0]},${paddingTop + plotHeight} L ${points.join(' L ')} L ${points[points.length - 1].split(',')[0]},${paddingTop + plotHeight} Z`
-    : '';
+  const pathLine = points.length > 0 ? `M ${points.join(' L ')}` : '';
+  const pathArea =
+    points.length > 0
+      ? `M ${points[0].split(',')[0]},${paddingTop + plotHeight} L ${points.join(' L ')} L ${
+          points[points.length - 1].split(',')[0]
+        },${paddingTop + plotHeight} Z`
+      : '';
 
   const thresholdY = getY(config.thresholdVal);
+  const gridStroke = isDark ? '#1e293b' : '#e5e5e0';
+  const axisLabelFill = isDark ? '#64748b' : '#7b7b7b';
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm space-y-3">
-      {/* Header & Parameter Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+    <div className="bg-white dark:bg-[#11141c] border border-neutral-200/90 dark:border-neutral-800 rounded-2xl p-5 shadow-sm space-y-3.5 h-full flex flex-col justify-between transition-colors duration-300">
+      {/* Header & Mode Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-neutral-100 dark:border-neutral-800">
         <div className="flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-cyan-400" />
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Real-Time Parameter Trend Analyzer
+          <TrendingUp className="h-4 w-4 text-[#111111] dark:text-cyan-400" />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-slate-300">
+            Real-Time Trend Analyzer
           </h3>
         </div>
 
-        {/* Mode Selector Tabs */}
-        <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 font-mono text-xs">
+        <div className="flex items-center gap-1 bg-[#f7f7f5] dark:bg-neutral-900 p-1 rounded-full border border-neutral-200/80 dark:border-neutral-800 text-xs">
           {(['WQI', 'TURBIDITY', 'TDS', 'TEMP'] as MetricMode[]).map((m) => (
             <button
               key={m}
               onClick={() => setMode(m)}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold transition ${
+              className={`px-3 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
                 mode === m
-                  ? 'bg-slate-800 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#111111] dark:bg-slate-800 text-white shadow-sm'
+                  : 'text-neutral-500 dark:text-slate-400 hover:text-black dark:hover:text-slate-200'
               }`}
             >
               {m}
@@ -130,47 +131,64 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
         </div>
       </div>
 
-      {/* Engineering Stats Ribbon */}
-      <div className="grid grid-cols-4 gap-2 text-center font-mono text-xs py-1">
-        <div className="p-1.5 rounded bg-slate-950/70 border border-slate-800/80">
-          <span className="text-[10px] text-slate-500 block">CURRENT</span>
-          <span className="font-bold text-white">{currentVal.toFixed(1)} {config.unit}</span>
+      {/* Stats Ribbon */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs tabular-nums">
+        <div className="p-2 rounded-xl bg-[#f7f7f5] dark:bg-neutral-900/70 border border-neutral-200/70 dark:border-neutral-800/80">
+          <span className="text-[10px] text-neutral-400 dark:text-slate-500 block">CURRENT</span>
+          <span className="font-semibold text-[#111111] dark:text-white">
+            {currentVal.toFixed(1)} {config.unit}
+          </span>
         </div>
-        <div className="p-1.5 rounded bg-slate-950/70 border border-slate-800/80">
-          <span className="text-[10px] text-slate-500 block">ROLLING MEAN</span>
-          <span className="font-bold text-slate-300">{meanVal.toFixed(1)} {config.unit}</span>
+        <div className="p-2 rounded-xl bg-[#f7f7f5] dark:bg-neutral-900/70 border border-neutral-200/70 dark:border-neutral-800/80">
+          <span className="text-[10px] text-neutral-400 dark:text-slate-500 block">MEAN</span>
+          <span className="font-semibold text-neutral-700 dark:text-slate-300">
+            {meanVal.toFixed(1)} {config.unit}
+          </span>
         </div>
-        <div className="p-1.5 rounded bg-slate-950/70 border border-slate-800/80">
-          <span className="text-[10px] text-slate-500 block">PEAK (MAX)</span>
-          <span className="font-bold text-rose-400">{maxVal.toFixed(1)} {config.unit}</span>
+        <div className="p-2 rounded-xl bg-[#f7f7f5] dark:bg-neutral-900/70 border border-neutral-200/70 dark:border-neutral-800/80">
+          <span className="text-[10px] text-neutral-400 dark:text-slate-500 block">PEAK</span>
+          <span className="font-semibold text-rose-600 dark:text-rose-400">
+            {maxVal.toFixed(1)} {config.unit}
+          </span>
         </div>
-        <div className="p-1.5 rounded bg-slate-950/70 border border-slate-800/80">
-          <span className="text-[10px] text-slate-500 block">TROUGH (MIN)</span>
-          <span className="font-bold text-emerald-400">{minVal.toFixed(1)} {config.unit}</span>
+        <div className="p-2 rounded-xl bg-[#f7f7f5] dark:bg-neutral-900/70 border border-neutral-200/70 dark:border-neutral-800/80">
+          <span className="text-[10px] text-neutral-400 dark:text-slate-500 block">TROUGH</span>
+          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+            {minVal.toFixed(1)} {config.unit}
+          </span>
         </div>
       </div>
 
-      {/* SVG Chart Plot */}
+      {/* SVG Plot */}
       <div className="w-full overflow-hidden pt-1">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-36">
-          {/* Y-Axis Reference Labels */}
-          <text x={paddingLeft - 8} y={paddingTop + 4} textAnchor="end" fill="#64748b" fontSize="10" fontFamily="monospace">
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40">
+          <text x={paddingLeft - 8} y={paddingTop + 4} textAnchor="end" fill={axisLabelFill} fontSize="10">
             {config.maxLimit}
           </text>
-          <text x={paddingLeft - 8} y={paddingTop + plotHeight / 2 + 3} textAnchor="end" fill="#64748b" fontSize="10" fontFamily="monospace">
+          <text
+            x={paddingLeft - 8}
+            y={paddingTop + plotHeight / 2 + 3}
+            textAnchor="end"
+            fill={axisLabelFill}
+            fontSize="10"
+          >
             {(config.maxLimit / 2).toFixed(0)}
           </text>
-          <text x={paddingLeft - 8} y={paddingTop + plotHeight + 3} textAnchor="end" fill="#64748b" fontSize="10" fontFamily="monospace">
+          <text
+            x={paddingLeft - 8}
+            y={paddingTop + plotHeight + 3}
+            textAnchor="end"
+            fill={axisLabelFill}
+            fontSize="10"
+          >
             0
           </text>
 
-          {/* Grid lines */}
-          <line x1={paddingLeft} y1={paddingTop} x2={width - paddingRight} y2={paddingTop} stroke="#1e293b" strokeDasharray="3 3" />
-          <line x1={paddingLeft} y1={paddingTop + plotHeight / 2} x2={width - paddingRight} y2={paddingTop + plotHeight / 2} stroke="#1e293b" strokeDasharray="3 3" />
-          <line x1={paddingLeft} y1={paddingTop + plotHeight} x2={width - paddingRight} y2={paddingTop + plotHeight} stroke="#1e293b" />
-          <line x1={paddingLeft} y1={paddingTop - 4} x2={paddingLeft} y2={paddingTop + plotHeight} stroke="#1e293b" />
+          <line x1={paddingLeft} y1={paddingTop} x2={width - paddingRight} y2={paddingTop} stroke={gridStroke} strokeDasharray="3 3" />
+          <line x1={paddingLeft} y1={paddingTop + plotHeight / 2} x2={width - paddingRight} y2={paddingTop + plotHeight / 2} stroke={gridStroke} strokeDasharray="3 3" />
+          <line x1={paddingLeft} y1={paddingTop + plotHeight} x2={width - paddingRight} y2={paddingTop + plotHeight} stroke={gridStroke} />
+          <line x1={paddingLeft} y1={paddingTop - 4} x2={paddingLeft} y2={paddingTop + plotHeight} stroke={gridStroke} />
 
-          {/* BIS / Safety Reference Threshold Line */}
           {config.thresholdVal > 0 && (
             <g>
               <line
@@ -178,20 +196,18 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
                 y1={thresholdY}
                 x2={width - paddingRight}
                 y2={thresholdY}
-                stroke="#f59e0b"
+                stroke="#d97706"
                 strokeWidth="1.2"
                 strokeDasharray="4 3"
               />
-              <text x={width - paddingRight} y={thresholdY - 3} textAnchor="end" fill="#f59e0b" fontSize="9" fontFamily="monospace">
+              <text x={width - paddingRight} y={thresholdY - 4} textAnchor="end" fill="#d97706" fontSize="9.5" fontWeight="500">
                 {config.thresholdLabel}
               </text>
             </g>
           )}
 
-          {/* Shaded Area Fill */}
           {pathArea && <path d={pathArea} fill={config.fillColor} />}
 
-          {/* Trend Line Path */}
           {pathLine && (
             <path
               d={pathLine}
@@ -203,14 +219,13 @@ export const TelemetryChart: React.FC<TelemetryChartProps> = ({ history }) => {
             />
           )}
 
-          {/* Current Live Point */}
           {points.length > 0 && (
             <circle
               cx={points[points.length - 1].split(',')[0]}
               cy={points[points.length - 1].split(',')[1]}
               r="4.5"
               fill={config.strokeColor}
-              stroke="#0f172a"
+              stroke={isDark ? '#11141c' : '#ffffff'}
               strokeWidth="2"
             />
           )}

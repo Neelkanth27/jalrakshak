@@ -8,11 +8,14 @@ Features:
 """
 
 import os
+import re
 import json
+import html
 import ssl
 import time
 import logging
 import urllib.parse
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 
@@ -556,4 +559,84 @@ def reset_alarm_acknowledgment():
         "status": "ok",
         "alarm_acknowledged": False,
         "message": "Alarm acknowledge state reset.",
+    }
+
+
+_NEWS_CACHE = {"ts": 0.0, "items": []}
+
+
+@app.get("/api/water-news")
+@app.get("/water-news")
+def get_water_news(refresh: bool = False):
+    """Fetch and cache live drinking water quality & conservation news via Google News RSS."""
+    now = time.time()
+    if not refresh and _NEWS_CACHE["items"] and (now - _NEWS_CACHE["ts"]) < 1800:
+        return {
+            "updated_at": datetime.fromtimestamp(_NEWS_CACHE["ts"], timezone.utc).astimezone(IST).isoformat(),
+            "source": "live-rss-cache",
+            "articles": _NEWS_CACHE["items"],
+        }
+
+    rss_url = (
+        "https://news.google.com/rss/search?"
+        "q=drinking+water+quality+OR+water+contamination+OR+potable+water+safety&hl=en-IN&gl=IN&ceid=IN:en"
+    )
+    articles = []
+    try:
+        resp = httpx.get(rss_url, timeout=5.0, follow_redirects=True, headers={"User-Agent": "AquaSure-SCADA/1.0"})
+        resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+        for item in root.findall(".//item")[:9]:
+            title_raw = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_date = (item.findtext("pubDate") or "").strip()
+            desc_raw = item.findtext("description") or ""
+            source_el = item.find("source")
+            source_name = (source_el.text.strip() if source_el is not None and source_el.text else "Water News Wire")
+
+            # Clean Google News trailing " - Source" suffix and strip HTML tags
+            clean_title = title_raw.rsplit(" - ", 1)[0].strip() if " - " in title_raw else title_raw
+            clean_desc = html.unescape(re.sub(r"<[^>]+>", " ", desc_raw)).strip()
+            clean_desc = re.sub(r"\s+", " ", clean_desc)
+            if len(clean_desc) > 190:
+                clean_desc = clean_desc[:187].rstrip() + "..."
+
+            if clean_title and link:
+                articles.append({
+                    "title": clean_title,
+                    "url": link,
+                    "source": source_name,
+                    "published_at": pub_date,
+                    "summary": clean_desc or "Read the latest coverage on drinking water safety and quality standards.",
+                    "tag": "Live Dispatch",
+                })
+    except Exception as e:
+        logger.warning(f"Water news RSS fetch fallback active: {e}")
+
+    if not articles:
+        articles = [
+            {
+                "title": "Why Dissolved Solids (TDS) and Turbidity Together Define Safe Drinking Water",
+                "url": "https://aquasure-scada.vercel.app/#articles",
+                "source": "AquaSure Editorial",
+                "published_at": datetime.now(IST).strftime("%a, %d %b %Y %H:%M:%S +0530"),
+                "summary": "Clear water can still hide dissolved ionic salts, while turbid water carries suspended silt and microbes. Dual-domain monitoring closes the blind spot.",
+                "tag": "Water Science",
+            },
+            {
+                "title": "Understanding BIS IS 10500:2012 Drinking Water Quality Limits for Homes & Campuses",
+                "url": "https://aquasure-scada.vercel.app/#articles",
+                "source": "BIS Standards Digest",
+                "published_at": datetime.now(IST).strftime("%a, %d %b %Y %H:%M:%S +0530"),
+                "summary": "Desirable turbidity sits below 1 NTU (5 NTU permissible) while desirable TDS remains under 500 mg/L for safe daily hydration.",
+                "tag": "Regulation",
+            },
+        ]
+
+    _NEWS_CACHE["ts"] = now
+    _NEWS_CACHE["items"] = articles
+    return {
+        "updated_at": datetime.now(IST).isoformat(),
+        "source": "live-rss",
+        "articles": articles,
     }
