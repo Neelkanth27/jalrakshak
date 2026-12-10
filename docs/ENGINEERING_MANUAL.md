@@ -2,7 +2,7 @@
 
 > **System Classification**: Low-Cost Multi-Sensor Edge-to-Cloud Water Quality SCADA & Predictive Anomaly Screening System  
 > **Target Standard**: Bureau of Indian Standards (BIS) IS 10500:2012 Drinking Water Specification  
-> **Production Cloud URL**: [https://jalrakshak-rosy.vercel.app](https://jalrakshak-rosy.vercel.app)  
+> **Production Cloud URL**: [https://aquasure-scada.vercel.app](https://aquasure-scada.vercel.app)  
 > **Primary Stakeholder / Client**: `devangmittal11@gmail.com`  
 > **Repository**: [https://github.com/Neelkanth27/jalrakshak.git](https://github.com/Neelkanth27/jalrakshak.git) (`main` branch)
 

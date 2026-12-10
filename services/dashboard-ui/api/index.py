@@ -356,7 +356,7 @@ def dispatch_telegram_alert(out: TelemetryOut):
             f"  • Dissolved Solids (TDS): `{out.tds_ppm:.1f} ppm`\n"
             f"  • Fluid Temperature: `{out.temp_c:.1f} °C`\n\n"
             f"⚡ *Action:* Open live SCADA dashboard to inspect or mute buzzer:\n"
-            f"https://jalrakshak-rosy.vercel.app"
+            f"https://aquasure-scada.vercel.app"
         )
         url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
         try:

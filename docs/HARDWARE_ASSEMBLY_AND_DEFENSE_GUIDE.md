@@ -133,7 +133,7 @@ flowchart LR
 2. **Observe**:
    - The ESP32 OLED shows: `WQI: 96/100`, `State: NORMAL`, `Turb: 1.8 NTU`, `TDS: 145 ppm`.
    - The **Green LED** illuminates. Buzzer is silent.
-   - On your laptop browser at `https://jalrakshak-rosy.vercel.app` and on your mobile phone PWA, the dial sits at 96% in the vibrant green zone ("Grade A — Pristine Baseline").
+   - On your laptop browser at `https://aquasure-scada.vercel.app` and on your mobile phone PWA, the dial sits at 96% in the vibrant green zone ("Grade A — Pristine Baseline").
 
 ### Stage 2: Chemical / Saline Intrusion (Salt Water)
 1. Add 1/4 teaspoon of table salt to **Cup 2** and stir. Move the probes into Cup 2.

@@ -58,7 +58,7 @@ const char* WIFI_SSID     = "Aths";
 const char* WIFI_PASSWORD = "s27gb9yu";
 
 // Live Vercel Production Serverless Endpoint
-const char* CLOUD_API_URL = "https://jalrakshak-rosy.vercel.app/api/telemetry";
+const char* CLOUD_API_URL = "https://aquasure-scada.vercel.app/api/telemetry";
 const char* DEVICE_API_KEY = "jal_sec_dev_local_key";
 const char* DEVICE_ID      = "ESP32_AQUASURE_01";
 

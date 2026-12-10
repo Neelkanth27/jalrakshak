@@ -3,7 +3,7 @@
 > **Author / Project Creator**: `devangmittal11@gmail.com`  
 > **System**: Low-Cost Multi-Sensor Edge-to-Cloud Water Quality SCADA Station  
 > **Standard Compliance**: Bureau of Indian Standards (BIS) IS 10500:2012  
-> **Live Web App**: [https://jalrakshak-rosy.vercel.app](https://jalrakshak-rosy.vercel.app)  
+> **Live Web App**: [https://aquasure-scada.vercel.app](https://aquasure-scada.vercel.app)  
 > **Alert Bot**: `@aquasure_scada_bot` on Telegram  
 
 ---
@@ -119,7 +119,7 @@ Here is the exact demonstration flow to follow when presenting to teachers, exam
 2. Submerge the TDS probe (2 cm), Turbidity probe (U-gap), and Temperature probe.
 3. **Show the Evaluator**:
    * Hardware: **Green LED (`D18`) is solidly ON**. Buzzer is silent.
-   * Dashboard (`jalrakshak-rosy.vercel.app`):
+   * Dashboard (`aquasure-scada.vercel.app`):
      * WQI reads **`95 – 100`** with green badge **`POTABLE • SAFE FOR CONSUMPTION`**.
      * Turbidity reads **`< 5 NTU`**.
      * TDS reads **`50 – 250 ppm`**.

@@ -1,7 +1,7 @@
 # AquaSure: Multi-Sensor Water Quality Monitoring & Anomaly Detection System
 
-[![Production Dashboard](https://img.shields.io/badge/Live_SCADA_PWA-jalrakshak--rosy.vercel.app-0284c7?style=flat&logo=vercel)](https://jalrakshak-rosy.vercel.app)
-[![Standard](https://img.shields.io/badge/Compliance-BIS_IS_10500:2012-emerald?style=flat)](https://jalrakshak-rosy.vercel.app)
+[![Production Dashboard](https://img.shields.io/badge/Live_SCADA_PWA-aquasure--scada.vercel.app-0284c7?style=flat&logo=vercel)](https://aquasure-scada.vercel.app)
+[![Standard](https://img.shields.io/badge/Compliance-BIS_IS_10500:2012-emerald?style=flat)](https://aquasure-scada.vercel.app)
 [![Telegram Bot](https://img.shields.io/badge/Alerts-@aquasure__scada__bot-0088cc?style=flat&logo=telegram)](https://t.me/aquasure_scada_bot)
 
 AquaSure is an industrial-grade embedded IoT and edge-computing water monitoring system designed to detect chemical and physical anomalies in drinking water using an ESP32 microcontroller, optical nephelometric turbidity sensing, $EC_{25}$ compensated electrical conductivity (TDS), and high-precision fluid temperature measurement.
@@ -33,7 +33,7 @@ The project is structured as a **Containerized Microservices Monorepo**:
 
 ## Quick Start (Cloud & Hardware)
 
-1. **Live Web App**: Navigate to [https://jalrakshak-rosy.vercel.app](https://jalrakshak-rosy.vercel.app) on any laptop, tablet, or smartphone.
+1. **Live Web App**: Navigate to [https://aquasure-scada.vercel.app](https://aquasure-scada.vercel.app) on any laptop, tablet, or smartphone.
 2. **Mobile Installation**: Tap *"Add to Home Screen"* in Chrome/Edge/Safari to install as a native fullscreen PWA application.
 3. **Hardware Deployment**: Plug the ESP32 into any standard 5V laptop USB port; connects via 2.4 GHz hotspot to stream live telemetry.
 
