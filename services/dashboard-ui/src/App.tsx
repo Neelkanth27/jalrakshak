@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { SplashScreen } from './components/SplashScreen';
 import { Header } from './components/Header';
-import { DotMatrixHero } from './components/DotMatrixHero';
+import { WaterHero } from './components/WaterHero';
 import { DiagnosisBanner } from './components/DiagnosisBanner';
 import { HistoryTable } from './components/HistoryTable';
 import { WqiGauge } from './components/WqiGauge';
@@ -289,8 +289,8 @@ export const App: React.FC = () => {
         onNavigate={scrollToSection}
       />
 
-      {/* Full-Viewport Organic Dot-Matrix Hands Hero */}
-      <DotMatrixHero
+      {/* Full-Viewport Organic Water Hero */}
+      <WaterHero
         isDark={isDark}
         isConnected={isConnected}
         state={telemetry.state}
