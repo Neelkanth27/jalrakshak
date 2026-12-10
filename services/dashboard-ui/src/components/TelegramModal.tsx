@@ -12,7 +12,7 @@ export const TelegramModal: React.FC<TelegramModalProps> = ({ isOpen, onClose })
 
   if (!isOpen) return null;
 
-  const botUsername = 'jalrakshak_test_bot';
+  const botUsername = 'aquasure_scada_bot';
   const botLink = `https://t.me/${botUsername}`;
   const subscriberId = '6809883846';
 

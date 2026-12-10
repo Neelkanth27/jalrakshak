@@ -4,7 +4,7 @@
 > **System**: Low-Cost Multi-Sensor Edge-to-Cloud Water Quality SCADA Station  
 > **Standard Compliance**: Bureau of Indian Standards (BIS) IS 10500:2012  
 > **Live Web App**: [https://jalrakshak-rosy.vercel.app](https://jalrakshak-rosy.vercel.app)  
-> **Alert Bot**: `@jalrakshak_test_bot` on Telegram  
+> **Alert Bot**: `@aquasure_scada_bot` on Telegram  
 
 ---
 
@@ -138,7 +138,7 @@ Here is the exact demonstration flow to follow when presenting to teachers, exam
      * Header button lights up in red and unlocks: **`[Acknowledge & Mute Siren]`**.
 4. **The 30-Second Qualification Demo**:
    * Explain: *"Notice the buzzer didn't scream instantly. This is our industrial 30-second continuous debounce to prevent false alarms from temporary fluid splashes."*
-   * At exactly second 30, the **buzzer will sound loudly at 2600 Hz** and your **Telegram bot (`@jalrakshak_test_bot`) will ping an instant alert** with the IST timestamp.
+   * At exactly second 30, the **buzzer will sound its crisp double-beep chime** and your **Telegram bot (`@aquasure_scada_bot`) will ping an instant alert** with the IST timestamp.
 5. **The Remote Cloud Mute Demo**:
    * Click **`Acknowledge & Mute Siren`** on your phone or laptop dashboard.
    * Within 3 seconds, the buzzer will shut off! The button flips to emerald green: **`[Buzzer Muted (Turn ON)]`**.

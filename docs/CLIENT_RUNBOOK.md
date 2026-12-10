@@ -37,9 +37,9 @@ When deployed to public cloud environments (such as Vercel + Neon Postgres):
 * The ingestion API rejects any unauthorized payload attempting to spoof water quality readings (HTTP 401 Unauthorized), preventing external tampering with audit logs or false alerts.
 
 ### Recommended Handover Option: Bot Ownership Transfer
-If you created `@jalrakshak_test_bot` during development and wish to hand over this exact bot to the client:
+If you created `@aquasure_scada_bot` during setup and wish to hand over this exact bot to the client:
 1. Open Telegram and message `@BotFather`.
-2. Send `/mybots` and select your bot (`@jalrakshak_test_bot`).
+2. Send `/mybots` and select your bot (`@aquasure_scada_bot`).
 3. Click **Bot Settings** → **Transfer Ownership**.
 4. Enter the client's Telegram username.
 5. Provide your 2-Factor Authentication (2FA) password to finalize the transfer.

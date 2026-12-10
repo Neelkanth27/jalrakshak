@@ -143,7 +143,7 @@ flowchart LR
    - The ESP32 sounds the **Buzzer**, the **Red LED** turns on, and the OLED shows: `WQI: 34/100`, `State: ALARM`.
    - The live web dashboard updates in real time to Red Alert.
    - The "Smart Contaminant Diagnosis" banner classifies it as: **Chemical / Saline Infiltration**.
-   - Your smartphone immediately buzzes with a rich Telegram notification from `@jalrakshak_test_bot`!
+   - Your smartphone immediately buzzes with a rich Telegram notification from `@aquasure_scada_bot`!
 3. **Presenter Talking Point**:
    > *"Notice that this water looks perfectly clear to the human eye, but our sensor fusion immediately detected a massive dissolved chemical and mineral surge, protecting consumers before anyone drinks it."*
 

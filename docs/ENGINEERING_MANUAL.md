@@ -31,7 +31,7 @@ flowchart TD
     subgraph Cloud_Layer["Cloud Ingestion & Telemetry (Vercel + Neon)"]
         ESP32 -->|HTTPS POST + X-Device-Key| VercelAPI["Vercel Serverless API (FastAPI Python)<br/>• Route /api/telemetry<br/>• Z-Score Anomaly Engine<br/>• Euclidean Distance Matrix<br/>• Smart Contaminant Classifier"]
         VercelAPI <-->|SQLAlchemy ORM| Postgres[("Neon Serverless PostgreSQL<br/>• telemetry_records table<br/>• system_settings table<br/>• Downsampled Audit Trail")]
-        VercelAPI -->|Telegram Bot API| Bot["@jalrakshak_test_bot<br/>(IST Alert Dispatcher)"]
+        VercelAPI -->|Telegram Bot API| Bot["@aquasure_scada_bot<br/>(IST Alert Dispatcher)"]
     end
 
     subgraph Client_Presentation["SCADA Presentation Layer (React 18 PWA)"]
