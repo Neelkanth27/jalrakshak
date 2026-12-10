@@ -78,6 +78,7 @@ const unsigned long TELEMETRY_INTERVAL_MS = 3000;
 unsigned long syncCounter = 0;
 bool wifiConnected = false;
 bool alarmAcknowledged = false; // Operator alarm acknowledge/mute latch
+volatile bool buzzerAlarmActive = false; // Driven by state machine; rendered by FreeRTOS double-chime task
 
 // ==========================================
 // 4. SENSOR SAMPLING & SIGNAL CONDITIONING
@@ -179,16 +180,47 @@ float readFluidTemp() {
 // 5. LOCAL ANOMALY CLASSIFICATION & BUZZER DRIVER
 // ==========================================
 void silenceBuzzer() {
-    noTone(PIN_BUZZER);
     pinMode(PIN_BUZZER, OUTPUT);
     digitalWrite(PIN_BUZZER, HIGH); // Logic HIGH stops active-low sink
     pinMode(PIN_BUZZER, INPUT);     // High-Z disconnects ground sink completely
 }
 
-void soundBuzzer(unsigned int freq = 2600) {
+void soundBuzzer() {
     pinMode(PIN_BUZZER, OUTPUT);
-    digitalWrite(PIN_BUZZER, LOW);  // Active-low sink: 0V draws current from VIN (5V)
-    tone(PIN_BUZZER, freq);
+    digitalWrite(PIN_BUZZER, LOW);  // Clean DC active-low sink (best crisp tone for Active 5V Buzzer)
+}
+
+// Independent FreeRTOS task for jitter-free Double-Beep Chime even during Wi-Fi TLS or 1-Wire reads
+// Cadence (1200 ms cycle): [0..150 ms ON] -> [150..270 ms OFF] -> [270..420 ms ON] -> [420..1200 ms OFF]
+void buzzerTask(void* param) {
+    unsigned long cycleStart = 0;
+    bool wasActive = false;
+
+    for (;;) {
+        if (!buzzerAlarmActive) {
+            wasActive = false;
+            silenceBuzzer();
+            vTaskDelay(pdMS_TO_TICKS(20));
+            continue;
+        }
+
+        unsigned long now = millis();
+        if (!wasActive) {
+            wasActive = true;
+            cycleStart = now; // Start cleanly on Beep #1
+        }
+
+        unsigned long phase = (now - cycleStart) % 1200UL;
+        bool beepOn = (phase < 150UL) || (phase >= 270UL && phase < 420UL);
+
+        if (beepOn) {
+            soundBuzzer();
+        } else {
+            silenceBuzzer();
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(15));
+    }
 }
 
 // Industrial SCADA State Machine with Schmitt-Trigger Hysteresis & Continuous 30s Qualification
@@ -242,14 +274,14 @@ WaterDiagnosis evaluateWaterQuality(float turb, float tds, float temp) {
             alarmAcknowledged = false;
             Serial.println("[ALARM] Water quality normalized. Mute latch reset.");
         }
-        silenceBuzzer();
+        buzzerAlarmActive = false;
     } else if (systemState == "WARNING") {
         alarmConditionStart = 0; // Reset qualification timer
         diag.signature = (turb > 20.0f) ? "Turbidity Drift / Sediments" : "Elevated Mineral Dissolution";
         digitalWrite(PIN_LED_GREEN, LOW);
         digitalWrite(PIN_LED_YELLOW, HIGH);
         digitalWrite(PIN_LED_RED, LOW);
-        silenceBuzzer(); // Warning is purely visual (Yellow LED) to keep workspace quiet
+        buzzerAlarmActive = false; // Warning is purely visual (Yellow LED) to keep workspace quiet
     } else {
         if (turb > 30.0f && tds > 600.0f) {
             diag.signature = "Severe Runoff / Surface Influx";
@@ -270,16 +302,8 @@ WaterDiagnosis evaluateWaterQuality(float turb, float tds, float temp) {
 
         unsigned long sustainedTime = millis() - alarmConditionStart;
 
-        // Audible alarm: Only sound if anomaly has persisted continuously for 30 seconds AND not muted!
-        if (sustainedTime >= ALARM_QUALIFICATION_MS) {
-            if (alarmAcknowledged) {
-                silenceBuzzer();
-            } else {
-                soundBuzzer(2600);
-            }
-        } else {
-            silenceBuzzer(); // In qualification window: strictly silent to eliminate false alarms
-        }
+        // Audible alarm: Only sound double-beep chime if anomaly persisted 30s AND not muted!
+        buzzerAlarmActive = (sustainedTime >= ALARM_QUALIFICATION_MS) && !alarmAcknowledged;
     }
 
     return diag;
@@ -339,7 +363,7 @@ void postTelemetryToCloud(float turb, float tds, float temp, const String& state
                     alarmAcknowledged = true;
                     Serial.println("\n[REMOTE CLOUD COMMAND] >>> Operator turned Buzzer OFF (Mute) from Web/Phone app! <<<");
                 }
-                silenceBuzzer();
+                buzzerAlarmActive = false;
             } else {
                 if (alarmAcknowledged) {
                     alarmAcknowledged = false;
@@ -367,12 +391,14 @@ void setup() {
     pinMode(PIN_LED_GREEN, OUTPUT);
     pinMode(PIN_LED_YELLOW, OUTPUT);
     pinMode(PIN_LED_RED, OUTPUT);
-    pinMode(PIN_BUZZER, OUTPUT);
-    digitalWrite(PIN_BUZZER, HIGH); // Off initially for active-low sink
+    silenceBuzzer(); // Off initially for active-low sink
 
     // Configure Mute / Acknowledge Buttons (Active LOW with internal pull-ups)
     pinMode(PIN_MUTE_BOOT_BTN, INPUT_PULLUP); // Built-in BOOT button (GPIO 0)
     pinMode(PIN_MUTE_EXT_BTN, INPUT_PULLUP);  // External push button (GPIO 13 to GND)
+
+    // Launch jitter-free FreeRTOS Double-Chime Buzzer task
+    xTaskCreate(buzzerTask, "BuzzerChimeTask", 2048, NULL, 1, NULL);
 
     digitalWrite(PIN_LED_GREEN, HIGH);
     digitalWrite(PIN_LED_YELLOW, HIGH);
@@ -416,7 +442,7 @@ void loop() {
         alarmAcknowledged = !alarmAcknowledged;
         if (alarmAcknowledged) {
             Serial.println("[ALARM] >>> Operator Pressed Hardware Button: Buzzer Muted <<<");
-            silenceBuzzer();
+            buzzerAlarmActive = false;
         } else {
             Serial.println("[ALARM] >>> Operator Pressed Hardware Button: Buzzer Unmuted / Armed <<<");
         }
