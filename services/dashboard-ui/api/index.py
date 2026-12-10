@@ -39,10 +39,10 @@ logger = logging.getLogger("aquasure-cloud-api")
 # Indian Standard Time (IST) Timezone: UTC + 5:30
 IST = timezone(timedelta(hours=5, minutes=30))
 
-# Environment & Database Configuration
+# Environment & Database Configuration (Never hardcode live secrets in public source!)
 DEVICE_API_KEY = os.getenv("DEVICE_API_KEY", "jal_sec_dev_local_key").strip()
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "9183317918:AAFgXyi5NLRb2dgVNvFrxMDyOQkBWioCaO4").strip()
-TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "6809883846").strip()
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
 RAW_DB_URL = os.getenv("POSTGRES_URL") or os.getenv("DATABASE_URL") or "sqlite:////tmp/jalrakshak_cloud.db"
 
