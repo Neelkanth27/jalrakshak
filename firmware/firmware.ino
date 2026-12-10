@@ -54,8 +54,8 @@ void updateOledDisplay(float turb, float tds, float temp, const WaterDiagnosis& 
 // 2. NETWORK & CLOUD INGESTION CREDENTIALS
 // ==========================================
 // Enter your smartphone mobile hotspot name and password below:
-const char* WIFI_SSID     = "Aths"; 
-const char* WIFI_PASSWORD = "s27gb9yu";
+const char* WIFI_SSID     = "Aquasure"; 
+const char* WIFI_PASSWORD = "1234567890";
 
 // Live Vercel Production Serverless Endpoint
 const char* CLOUD_API_URL = "https://aquasure-scada.vercel.app/api/telemetry";

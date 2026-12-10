@@ -22,8 +22,8 @@ The ESP32 communicates directly with the cloud SCADA backend over Wi-Fi. You hav
 #### Method A: The 10-Second Hotspot Setup (Zero Coding / Recommended)
 To run your project immediately without opening any software or touching code:
 1. Open **Personal Hotspot** settings on your smartphone.
-2. Set the Hotspot Name (SSID) to: **`Aths`**
-3. Set the Hotspot Password to: **`s27gb9yu`**
+2. Set the Hotspot Name (SSID) to: **`Aquasure`** *(exact spelling, capital `A`)*
+3. Set the Hotspot Password to: **`1234567890`**
 4. ⚠️ **ENABLE 2.4 GHz**:
    - **iPhone**: Switch ON **"Maximize Compatibility"**.
    - **Android**: Set AP Band to **2.4 GHz Band** (not 5 GHz).
