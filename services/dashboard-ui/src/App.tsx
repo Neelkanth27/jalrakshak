@@ -8,6 +8,7 @@ import { WqiGauge } from './components/WqiGauge';
 import { MetricCards } from './components/MetricCards';
 import { TelemetryChart } from './components/TelemetryChart';
 import { TelegramModal } from './components/TelegramModal';
+import { InstallModal } from './components/InstallModal';
 import { ArticlesSection } from './components/ArticlesSection';
 import { AboutSection } from './components/AboutSection';
 import { generateInspectionCertificate } from './utils/pdfGenerator';
@@ -88,7 +89,40 @@ export const App: React.FC = () => {
   const [rawMode, setRawMode] = useState<boolean>(false);
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [isTelegramModalOpen, setIsTelegramModalOpen] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
   const [isMuted, setIsMuted] = useState<boolean>(false);
+
+  // Capture Chrome/Android native PWA install prompt
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleOpenInstall = useCallback(async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setDeferredInstallPrompt(null);
+      }
+    } else {
+      setIsInstallModalOpen(true);
+    }
+  }, [deferredInstallPrompt]);
+
+  const handleTriggerNativeInstall = useCallback(async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      setDeferredInstallPrompt(null);
+      setIsInstallModalOpen(false);
+    }
+  }, [deferredInstallPrompt]);
 
   // Sync Tailwind dark class & browser theme-color
   useEffect(() => {
@@ -284,6 +318,7 @@ export const App: React.FC = () => {
         isMuted={isMuted || telemetry.alarm_acknowledged}
         onToggleMute={handleAcknowledgeAlarm}
         onOpenTelegram={() => setIsTelegramModalOpen(true)}
+        onOpenInstall={handleOpenInstall}
         onExportReport={() => generateInspectionCertificate(telemetry)}
         onExportCsv={handleExportCsv}
         onNavigate={scrollToSection}
@@ -379,6 +414,14 @@ export const App: React.FC = () => {
       <TelegramModal
         isOpen={isTelegramModalOpen}
         onClose={() => setIsTelegramModalOpen(false)}
+      />
+
+      {/* Mobile PWA Install Guide / Prompt */}
+      <InstallModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
+        canPromptNative={Boolean(deferredInstallPrompt)}
+        onTriggerNativeInstall={handleTriggerNativeInstall}
       />
 
       {/* Editorial Footer */}

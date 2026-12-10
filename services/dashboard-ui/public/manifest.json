@@ -1,17 +1,31 @@
 {
+  "id": "/",
   "short_name": "AquaSure",
-  "name": "AquaSure Multi-Sensor Water Quality SCADA",
-  "description": "Real-time water quality monitoring, WQI scoring, and anomaly detection.",
+  "name": "AquaSure Water Quality SCADA",
+  "description": "Real-time water quality monitoring, WQI scoring, and BIS IS 10500 anomaly detection.",
   "icons": [
+    {
+      "src": "/pwa-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    },
     {
       "src": "/pwa-icon.svg",
       "type": "image/svg+xml",
-      "sizes": "192x192 512x512"
+      "sizes": "any"
     }
   ],
   "start_url": "/",
+  "scope": "/",
   "background_color": "#f7f7f5",
   "theme_color": "#f7f7f5",
   "display": "standalone",
-  "orientation": "portrait"
+  "orientation": "portrait-primary"
 }

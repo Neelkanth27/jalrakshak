@@ -9,6 +9,7 @@ import {
   Moon,
   Menu,
   X,
+  Smartphone,
 } from 'lucide-react';
 import { SystemState } from '../types';
 
@@ -20,6 +21,7 @@ interface HeaderProps {
   isMuted?: boolean;
   onToggleMute?: () => void;
   onOpenTelegram: () => void;
+  onOpenInstall: () => void;
   onExportReport: () => void;
   onExportCsv: () => void;
   onNavigate: (sectionId: string) => void;
@@ -41,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   isMuted,
   onToggleMute,
   onOpenTelegram,
+  onOpenInstall,
   onExportReport,
   onExportCsv,
   onNavigate,
@@ -176,6 +179,16 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
           </button>
 
+          {/* Install App Button (Visible on Phone & Desktop) */}
+          <button
+            onClick={onOpenInstall}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-[#111111] dark:text-neutral-200 border border-neutral-200 dark:border-neutral-800 text-xs font-medium transition cursor-pointer"
+            title="Install AquaSure Mobile App"
+          >
+            <Smartphone className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+            <span className="hidden sm:inline">App</span>
+          </button>
+
           {/* Primary Pill: Accurate Audit PDF */}
           <button
             onClick={onExportReport}
@@ -238,6 +251,16 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Send className="h-3.5 w-3.5 text-sky-500" />
               Alerts
+            </button>
+            <button
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenInstall();
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs font-medium text-[#111111] dark:text-neutral-200"
+            >
+              <Smartphone className="h-3.5 w-3.5 text-sky-600" />
+              Install App
             </button>
             <button
               onClick={() => {
